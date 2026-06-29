@@ -1,0 +1,24 @@
+name: CI Pipeline for C++ Project
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Release, Debug]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -S . -B build/${{ matrix.build_type }} -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+      - name: Build
+        run: cmake --build build/${{ matrix.build_type }} -j $(nproc) --config ${{ matrix.build_type }}
+
+      - name: Run Tests
+        run: ctest --test-dir build/${{ matrix.build_type }} --output-on-failure -C ${{ matrix.build_type }}
